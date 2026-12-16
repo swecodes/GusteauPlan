@@ -1,0 +1,255 @@
+/* Tokens: a restaurant pass. Brushed steel everywhere, thermal-paper tickets, one ticket-printer red. */
+:root {
+  --steel: #2f3b42;
+  --steel-deep: #232c31;
+  --steel-hi: #3d4b53;
+  --rail-light: #b3bec4;
+  --rail-dark: #6e7b82;
+  --paper: #f2efe6;
+  --paper-edge: #d9d3c2;
+  --ink: #1e2326;
+  --ink-soft: #565d61;
+  --text: #eef1f2;
+  --text-soft: #b8c2c7;
+  --red: #c0281c;
+  --red-bright: #e0412f;
+  --green: #34693f;
+
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, monospace;
+
+  /* 1.25 scale */
+  --t-xs: 0.8rem;
+  --t-sm: 0.9rem;
+  --t-md: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.563rem;
+  --t-2xl: 2.441rem;
+  --t-3xl: 3.815rem;
+
+  --measure: 68ch;
+  --page: 1180px;
+  --radius-ticket: 2px;
+  --radius-control: 4px;
+
+  /* Shadow hierarchy: steel surface < controls < hanging tickets < raised paper panels */
+  --shadow-control: 0 1px 0 rgb(0 0 0 / 0.35);
+  --shadow-ticket: drop-shadow(0 14px 12px rgb(0 0 0 / 0.42)) drop-shadow(0 2px 1px rgb(0 0 0 / 0.25));
+  --shadow-panel: 0 28px 48px -22px rgb(0 0 0 / 0.65), 0 2px 0 rgb(0 0 0 / 0.2);
+  --shadow-lift: 0 22px 36px -18px rgb(0 0 0 / 0.7);
+
+  /* Heat lamps over the pass */
+  --lamp: radial-gradient(ellipse 46% 86px at 50% 90px, rgb(255 166 87 / 0.17), transparent);
+  /* Tapered rule instead of flat dividers */
+  --taper: linear-gradient(90deg, transparent, var(--red-bright) 14%, var(--red-bright) 86%, transparent);
+  --taper-steel: linear-gradient(90deg, transparent, var(--steel-hi) 10%, var(--steel-hi) 90%, transparent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 400 var(--t-md) / 1.6 var(--font-body);
+  color: var(--text);
+  background-color: var(--steel);
+  background-image:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 3px),
+    radial-gradient(110% 70% at 50% -10%, #435159 0%, transparent 60%),
+    linear-gradient(180deg, #2f3b42 0%, #263137 100%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+h1 {
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--text);
+  text-decoration-color: var(--red-bright);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+a:hover {
+  text-decoration-color: var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+/* Only inline spacing here, so sections can set their own top and bottom space. */
+.page {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+/* Buttons: one primary (ticket red), one secondary (outlined steel). Same size everywhere. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-control);
+  font: 600 var(--t-sm) / 1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid transparent;
+  letter-spacing: 0.01em;
+  box-shadow: var(--shadow-control);
+  transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+/* Tactile press */
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #cf3427, var(--red));
+  color: var(--paper);
+}
+
+.btn-primary:hover {
+  background: #a8221a;
+}
+
+.taper {
+  border-top: 2px solid;
+  border-image: var(--taper) 1;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--rail-dark);
+}
+
+.btn-secondary:hover {
+  border-color: var(--text);
+}
+
+.btn:disabled {
+  background: var(--steel-hi);
+  color: var(--text-soft);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+/* On paper, the secondary button switches to ink. */
+.on-paper .btn-secondary {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
+.on-paper .btn-secondary:hover {
+  border-color: var(--ink);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.field input,
+.field textarea {
+  font: 400 var(--t-md) / 1.5 var(--font-body);
+  color: var(--ink);
+  background: #fbf9f3;
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  min-height: 44px;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.error-text {
+  color: var(--red);
+  font-weight: 500;
+}
+
+/* Thermal paper: faint grain, torn bottom edge. */
+.paper {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--ink);
+}
+
+.torn {
+  --tooth: 10px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  padding-bottom: calc(var(--tooth) + 10px);
+}
+
+/* The steel rail tickets hang from. */
+.rail {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--rail-light) 0%, #8d9aa1 45%, var(--rail-dark) 100%);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 6px 14px rgb(0 0 0 / 0.25);
+}
+
+@keyframes ticket-drop {
+  from {
+    transform: translateY(-28px) rotate(-1.5deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.drop-in {
+  animation: ticket-drop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop-in {
+    animation: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

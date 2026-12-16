@@ -1,0 +1,171 @@
+.evals {
+  display: grid;
+  gap: 32px;
+}
+
+.evals h1 {
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  margin-top: 24px;
+  max-width: 14ch;
+}
+
+.evals-lede {
+  max-width: var(--measure);
+  font-size: var(--t-lg);
+  color: var(--text-soft);
+}
+
+.evals-empty {
+  filter: var(--shadow-ticket);
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 520px;
+  padding: 24px;
+}
+
+.score-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.score-big {
+  font: 800 clamp(6rem, 18vw, 12rem) / 0.8 var(--font-display);
+}
+
+.score-big span {
+  font-size: 0.35em;
+  color: var(--text-soft);
+}
+
+.score-caption {
+  max-width: 34ch;
+  color: var(--text-soft);
+  padding-bottom: 10px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0;
+  margin: 0;
+  border-top: 2px solid;
+  border-image: var(--taper) 1;
+}
+
+.stat {
+  padding: 18px 18px 18px 0;
+  border-bottom: 1px solid;
+  border-image: var(--taper-steel) 1;
+}
+
+.stat dt {
+  color: var(--text-soft);
+  font-size: var(--t-sm);
+}
+
+.stat dd {
+  margin: 4px 0 0;
+  font: 800 var(--t-2xl) / 1 var(--font-display);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 40px;
+}
+
+.charts h2 {
+  font-size: var(--t-xl);
+  margin-bottom: 16px;
+}
+
+.dist {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.dist-col {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.dist-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 160px;
+  width: 100%;
+  justify-content: center;
+}
+
+.bar {
+  width: 40%;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.bar-gemini,
+.key-gemini {
+  background: var(--paper);
+}
+
+.bar-groq,
+.key-groq {
+  background: var(--red-bright);
+}
+
+.dist-label {
+  font: 400 var(--t-sm) / 1 var(--font-mono);
+  color: var(--text-soft);
+}
+
+.dist-key {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: var(--t-sm);
+}
+
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  margin-left: 8px;
+}
+
+.trend {
+  width: 100%;
+  height: auto;
+}
+
+.trend-grid {
+  stroke: var(--steel-hi);
+  stroke-width: 1;
+}
+
+.trend-axis {
+  fill: var(--text-soft);
+  font: 400 11px var(--font-mono);
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2.5;
+}
+
+.trend-dot {
+  fill: var(--red-bright);
+}
+
+.trend-empty {
+  color: var(--text-soft);
+}

@@ -1,0 +1,195 @@
+.hero {
+  padding: 56px 0 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 28px 56px;
+  align-items: center;
+}
+
+.hero-copy {
+  display: grid;
+  gap: 28px;
+}
+
+/* The one loud thing: a real-looking kitchen order, clipped and stamped. */
+.hero-ticket {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 340px);
+  rotate: 3deg;
+  filter: var(--shadow-ticket);
+}
+
+.hero-ticket .hero-ticket-paper {
+  padding: 30px 24px 96px;
+  font: 400 0.8rem / 1.9 var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+.hero-ticket-paper h2 {
+  font-size: 1.9rem;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.hero-ticket-paper dl {
+  margin: 12px 0;
+  padding: 12px 0;
+  border-block: 1.5px dashed var(--paper-edge);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 14px;
+}
+
+.hero-ticket-paper dt {
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  line-height: 2.2;
+}
+
+.hero-ticket-paper dd {
+  margin: 0;
+}
+
+.hero-ticket .ticket-clip {
+  position: absolute;
+  z-index: 1;
+  top: -16px;
+  left: 50%;
+  width: 44px;
+  height: 26px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c3ccd1, #7d8a91);
+}
+
+.stamp {
+  position: absolute;
+  right: 22px;
+  bottom: 40px;
+  rotate: -11deg;
+  padding: 4px 10px;
+  border: 3px solid var(--red);
+  border-radius: 4px;
+  color: var(--red);
+  font: 800 1.5rem / 1 var(--font-display);
+  letter-spacing: 0.04em;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 820px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero h1 {
+  font-size: clamp(3.4rem, 8.4vw, 7.4rem);
+  line-height: 0.96;
+  max-width: 11ch;
+}
+
+.hero-lede {
+  max-width: 56ch;
+  font-size: var(--t-lg);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kitchen h2 {
+  font-size: var(--t-2xl);
+  margin-bottom: 28px;
+}
+
+.kitchen-pass {
+  overflow-x: auto;
+  padding: 76px 0 30px;
+  background: var(--lamp);
+}
+
+.kitchen-pass .rail {
+  min-width: 960px;
+}
+
+.stations {
+  filter: var(--shadow-ticket);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(150px, 1fr));
+  gap: 16px;
+  min-width: 960px;
+  margin: 0;
+  padding: 18px 6px 0;
+  list-style: none;
+  align-items: start;
+}
+
+/* Static cousins of the planner's tickets, slightly staggered like a real rail. */
+.station {
+  position: relative;
+  padding: 22px 14px 0;
+  border-radius: var(--radius-ticket) var(--radius-ticket) 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.station:nth-child(even) {
+  margin-top: 14px;
+}
+
+.station-no {
+  font: 400 0.66rem / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.station h3 {
+  font-size: 1.7rem;
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+.station p {
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.station .ticket-clip {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 30px;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c3ccd1, #7d8a91);
+}
+
+.kitchen-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 40px;
+  color: var(--text-soft);
+}
+
+.kitchen-notes p {
+  border-top: 2px solid;
+  border-image: var(--taper) 1;
+  padding-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .kitchen-notes {
+    grid-template-columns: 1fr;
+  }
+}
