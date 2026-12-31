@@ -1,13 +1,24 @@
 import { Link } from "react-router-dom";
+import Dial from "../components/Dial";
 import "./Home.css";
 
-const STATIONS = [
-  { name: "Order in", job: "Reads your words or a photo of your groceries." },
-  { name: "Head chef", job: "Breaks the job into steps and waits for your OK." },
-  { name: "Pantry", job: "Finds real recipes, ranked by what you've liked before." },
-  { name: "Allergy station", job: "Checks every ingredient. A judge sends it back if anything slipped." },
-  { name: "Market run", job: "Adds up what you still need to buy." },
-  { name: "Service", job: "Puts each meal on your calendar." },
+// The example order, drawn on the plate: lunches Monday to Friday.
+const EXAMPLE = {
+  "0-1": "Chicken and spinach rice",
+  "1-1": "Spicy chicken wrap",
+  "2-1": "Spinach dal with rice",
+  "3-1": "Chicken fried rice",
+  "4-1": "Chilli chicken bowl",
+};
+
+const STEPS = [
+  { name: "Reads your request", job: "Your words, or a photo of your groceries." },
+  { name: "Plans the steps", job: "Breaks the job down and shows you the plan." },
+  { name: "Waits for your OK", job: "Change or remove any step before it starts." },
+  { name: "Finds recipes", job: "Real recipes from TheMealDB, ranked by what you liked before." },
+  { name: "Checks allergens", job: "Every ingredient. A judge sends it back if anything slipped." },
+  { name: "Writes the grocery list", job: "Only what you don't already have." },
+  { name: "Puts meals on your calendar", job: "One click per meal to add it to Google Calendar." },
 ];
 
 export default function Home() {
@@ -15,59 +26,53 @@ export default function Home() {
     <div className="page home">
       <section className="hero">
         <div className="hero-copy">
-        <h1>Week too packed to plan meals? Hand it over :)</h1>
-        <p className="hero-lede">
-          Tell it what's in your fridge. It finds real recipes, checks each one against your allergies, writes the grocery list and
-          schedules the meals, and you can watch every step as it happens.
-        </p>
-        <div className="hero-actions">
-          <Link to="/planner" className="btn btn-primary">
-            Plan my meals
-          </Link>
-          <Link to="/evals" className="btn btn-secondary">
-            See how runs are graded
-          </Link>
-        </div>
-        </div>
-        <figure className="hero-ticket drop-in" aria-label="An example order">
-          <span className="ticket-clip" aria-hidden="true" />
-          <div className="hero-ticket-paper paper torn">
-            <h2>Kitchen order</h2>
-            <dl>
-              <dt>Have</dt>
-              <dd>chicken, rice, spinach</dd>
-              <dt>Allergy</dt>
-              <dd>peanuts</dd>
-              <dt>Need</dt>
-              <dd>lunches, Mon to Fri, 1pm</dd>
-              <dt>Mood</dt>
-              <dd>something spicy</dd>
-            </dl>
+          <h1>Week too packed to plan meals? Hand it over :)</h1>
+          <p className="hero-lede">
+            Tell it what's in your fridge. It finds real recipes, checks each one against your allergies, writes the grocery list and
+            schedules the meals. You can watch every step and change the plan while it runs.
+          </p>
+          <div className="hero-actions">
+            <Link to="/planner" className="btn btn-primary">
+              Plan my meals
+            </Link>
+            <Link to="/evals" className="btn btn-secondary">
+              See how runs are graded
+            </Link>
           </div>
-          <span className="stamp" aria-hidden="true">Handed over</span>
-        </figure>
+        </div>
+        <Dial
+          cells={EXAMPLE}
+          center={["5", "lunches"]}
+          caption={"Example request: \u201cI have chicken, rice and spinach. Plan my lunches Monday to Friday at 1pm, with no peanuts.\u201d"}
+          animate
+        />
       </section>
 
-      <section className="kitchen" aria-labelledby="kitchen-title">
-        <h2 id="kitchen-title">How the kitchen works</h2>
-        <div className="kitchen-pass">
-          <div className="rail" />
-          <ol className="stations">
-            {STATIONS.map((s, i) => (
-              <li key={s.name} className="station paper torn drop-in" style={{ animationDelay: `${300 + i * 140}ms` }}>
-                <span className="ticket-clip" aria-hidden="true" />
-                <span className="station-no">No. {i + 1}</span>
-                <h3>{s.name}</h3>
-                <p>{s.job}</p>
-              </li>
-            ))}
-          </ol>
+      <section className="how" aria-labelledby="how-title">
+        <h2 id="how-title">What happens when you hand it over</h2>
+        <ol className="how-steps">
+          {STEPS.map((s) => (
+            <li key={s.name}>
+              <h3>{s.name}</h3>
+              <p>{s.job}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="extras">
+        <div>
+          <h2>It learns your taste</h2>
+          <p>Your allergies and the recipes you liked are saved to your account, so the next plan fits better.</p>
         </div>
-        <div className="kitchen-notes">
-          <p>It remembers your allergies and the recipes you liked, so the next plan fits better.</p>
-          <p>If a model hits its rate limit, a backup model takes over, and the ticket says so.</p>
+        <div>
+          <h2>It doesn't stall</h2>
+          <p>When a model hits its rate limit, a backup model takes over, and the step says which one did the work.</p>
+        </div>
+        <div>
+          <h2>It gets graded</h2>
           <p>
-            Two judges grade every finished run. <Link to="/evals">The scores are public.</Link>
+            Two judges from different model families score every finished run. <Link to="/evals">The scores are public.</Link>
           </p>
         </div>
       </section>

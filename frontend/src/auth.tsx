@@ -3,6 +3,8 @@ import { api, ApiError, post, type Me } from "./api";
 
 interface Auth {
   me: Me | null;
+  member: boolean; // signed in with Google (a trial guest is not)
+  trialsLeft: number | null; // free runs this browser has left, null while loading
   loading: boolean;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -12,29 +14,29 @@ const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
+  const [trialsLeft, setTrialsLeft] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    try {
-      setMe(await api<Me>("/me"));
-    } catch (e) {
-      if (!(e instanceof ApiError && e.status === 401)) console.error(e);
-      setMe(null);
-    } finally {
-      setLoading(false);
-    }
+    const [who, trial] = await Promise.allSettled([api<Me>("/me"), api<{ trials_left: number }>("/trial")]);
+    if (who.status === "rejected" && !(who.reason instanceof ApiError && who.reason.status === 401)) console.error(who.reason);
+    setMe(who.status === "fulfilled" ? who.value : null);
+    setTrialsLeft(trial.status === "fulfilled" ? trial.value.trials_left : 0);
+    setLoading(false);
   }, []);
 
   const signOut = useCallback(async () => {
     await post("/auth/logout");
-    setMe(null);
-  }, []);
+    await refresh();
+  }, [refresh]);
+
+  const member = !!me && !me.guest;
 
   useEffect(() => {
     refresh();
   }, [refresh]);
 
-  return <AuthContext.Provider value={{ me, loading, refresh, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ me, member, trialsLeft, loading, refresh, signOut }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): Auth {
@@ -88,7 +90,7 @@ export function SignInButton() {
           }
         },
       });
-      google.accounts.id.renderButton(slot.current, { theme: "filled_black", size: "large", text: "signin_with", shape: "rectangular" });
+      google.accounts.id.renderButton(slot.current, { theme: "outline", size: "large", text: "signin_with", shape: "rectangular" });
     }, 100);
     return () => window.clearInterval(timer);
   }, [refresh]);

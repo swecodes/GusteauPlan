@@ -14,13 +14,13 @@ const STATUS: Record<string, string> = {
 };
 
 export default function Runs() {
-  const { me, loading } = useAuth();
+  const { me, member, loading } = useAuth();
   if (loading) return null;
   if (!me) {
     return (
       <div className="page runs">
         <h1>My runs</h1>
-        <p>Sign in to see your past plans and the allergies the kitchen checks for.</p>
+        <p>Sign in to see your past plans and the allergies every plan checks for.</p>
         <SignInButton />
       </div>
     );
@@ -29,7 +29,15 @@ export default function Runs() {
     <div className="page runs">
       <h1>My runs</h1>
       <RunList />
-      <AllergyEditor />
+      {member ? (
+        <AllergyEditor />
+      ) : (
+        <section className="runs-keep">
+          <h2>Keep these runs</h2>
+          <p>Sign in to keep these plans in your account, save your allergies and plan more.</p>
+          <SignInButton />
+        </section>
+      )}
       {me.is_admin && <Lessons />}
       <DeleteData />
     </div>
@@ -98,7 +106,7 @@ function AllergyEditor() {
   };
 
   return (
-    <section className="allergies paper on-paper" aria-labelledby="allergy-title">
+    <section className="allergies panel" aria-labelledby="allergy-title">
       <h2 id="allergy-title">Always checked for</h2>
       <p className="allergies-hint">
         Common allergies like gluten or peanuts are already known. For anything else, list the words a recipe might use for it.
@@ -146,7 +154,7 @@ function Lessons() {
   };
   return (
     <section className="lessons" aria-labelledby="lessons-title">
-      <h2 id="lessons-title">Safety lessons the kitchen has learned</h2>
+      <h2 id="lessons-title">Safety lessons learned from past runs</h2>
       {lessons.length === 0 ? (
         <p className="lessons-empty">None yet. A lesson is saved when a judge catches a mistake and the retry fixes it.</p>
       ) : (
@@ -184,7 +192,7 @@ function DeleteData() {
         <>
           <p>This deletes your allergies, your recipe feedback and every run. It can't be undone.</p>
           <div className="danger-actions">
-            <button type="button" className="btn btn-primary" onClick={remove}>
+            <button type="button" className="btn btn-danger" onClick={remove}>
               Delete everything
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setConfirming(false)}>

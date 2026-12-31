@@ -52,6 +52,12 @@ class RunManager:
                                              (h.status == "review" and now - h.since < REVIEW_TIMEOUT_SECONDS))
                    for h in self.handles.values())
 
+    def transfer(self, old_user_id: str, new_user_id: str):
+        """A guest signed in: their live runs now belong to the account."""
+        for h in self.handles.values():
+            if h.user_id == old_user_id:
+                h.user_id = new_user_id
+
     @staticmethod
     def _config(run_id: str) -> dict:
         return {"configurable": {"thread_id": run_id}, "recursion_limit": 50}

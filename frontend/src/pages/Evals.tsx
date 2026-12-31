@@ -24,7 +24,7 @@ export default function Evals() {
 
       {error && <p className="error-text">{error}</p>}
       {data && data.runs_judged === 0 && (
-        <div className="evals-empty paper torn">
+        <div className="evals-empty panel">
           <p>No runs graded yet. Plan some meals and the first score shows up here.</p>
           <Link to="/planner" className="btn btn-primary">
             Plan my meals
@@ -40,14 +40,16 @@ function Scorecard({ data }: { data: EvalData }) {
   return (
     <>
       <section className="score-hero" aria-label="Average score">
-        <p className="score-big">
-          {fmt(data.avg_jury)}
-          <span>/5</span>
-        </p>
-        <p className="score-caption">
-          average of both judges across {data.runs_judged} graded {data.runs_judged === 1 ? "run" : "runs"}
-          {data.runs_judged < 30 && ". With fewer than 30 runs these numbers can still swing a lot"}.
-        </p>
+        <ScoreRings gemini={data.avg_gemini} groq={data.avg_groq} jury={data.avg_jury} />
+        <div>
+          <p className="score-caption">
+            Average of both judges across {data.runs_judged} graded {data.runs_judged === 1 ? "run" : "runs"}.
+            {data.runs_judged < 30 && " With fewer than 30 runs these numbers can still swing a lot."}
+          </p>
+          <p className="score-key">
+            <span className="key key-gemini" /> Gemini judge, outer ring <span className="key key-groq" /> Groq judge, inner ring
+          </p>
+        </div>
       </section>
 
       <dl className="stats">
@@ -70,6 +72,32 @@ function Scorecard({ data }: { data: EvalData }) {
         </div>
       </section>
     </>
+  );
+}
+
+/** Each judge's average out of 5 as an arc, the average of both in the middle. */
+function ScoreRings({ gemini, groq, jury }: { gemini: number | null; groq: number | null; jury: number | null }) {
+  const ring = (r: number, value: number | null, cls: string) => {
+    const length = 2 * Math.PI * r;
+    const filled = value === null ? 0 : (value / 5) * length;
+    return (
+      <>
+        <circle r={r} className="ring-track" />
+        <circle r={r} className={cls} strokeDasharray={`${filled} ${length}`} transform="rotate(-90)" />
+      </>
+    );
+  };
+  return (
+    <svg className="rings" viewBox="-110 -110 220 220" role="img" aria-label={`Average ${fmt(jury)} out of 5. Gemini judge ${fmt(gemini)}, Groq judge ${fmt(groq)}.`}>
+      {ring(96, gemini, "ring ring-gemini")}
+      {ring(78, groq, "ring ring-groq")}
+      <text y="-2" className="rings-score">
+        {fmt(jury)}
+      </text>
+      <text y="30" className="rings-out-of">
+        out of 5
+      </text>
+    </svg>
   );
 }
 

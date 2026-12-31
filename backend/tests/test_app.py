@@ -210,6 +210,47 @@ async def test_edit_future_step_and_stop(client):
     assert run_id not in control.edits  # registry is cleared after the run
 
 
+async def test_guest_trials_then_sign_in_keeps_runs(client, monkeypatch):
+    rm = app.state.runs
+    assert (await client.get("/api/trial")).json() == {"trials_left": 2}
+    r = await client.post("/api/auth/guest", headers=ORIGIN)
+    h = {"cookie": f"{auth.COOKIE}={r.cookies[auth.COOKIE]}", **ORIGIN}
+    assert (await client.get("/api/me", headers=h)).json()["guest"] is True
+
+    run_ids = []
+    for left in (1, 0):
+        run_id = (await client.post("/api/runs", data={"goal": "chicken rice"}, headers=h)).json()["run_id"]
+        run_ids.append(run_id)
+        assert (await client.get("/api/trial", headers=h)).json() == {"trials_left": left}
+        await wait_for(rm, run_id, "review")
+        await client.post(f"/api/runs/{run_id}/stop", headers=h)
+        await wait_for(rm, run_id, "stopped")
+    third = await client.post("/api/runs", data={"goal": "chicken rice"}, headers=h)
+    assert third.status_code == 429 and "Sign in" in third.json()["detail"]
+
+    # Saving to an account needs sign-in.
+    assert (await client.get("/api/me/constraints", headers=h)).status_code == 403
+    assert (await client.post(f"/api/runs/{run_ids[0]}/feedback", headers=h,
+                              json={"recipe_id": "1", "label": "like"})).status_code == 403
+
+    # Another visitor (a fresh browser) is stopped by the shared daily guest cap.
+    client.cookies.clear()
+    other = await client.post("/api/auth/guest", headers=ORIGIN)
+    h2 = {"cookie": f"{auth.COOKIE}={other.cookies[auth.COOKIE]}", **ORIGIN}
+    assert "Today's free runs" in (await client.post("/api/runs", data={"goal": "x"}, headers=h2)).json()["detail"]
+
+    # Signing in moves the trial runs into the account.
+    async def fake_verify(_):
+        return {"uid": "g-123", "name": "Shwetha"}
+    monkeypatch.setattr("app.main.verify_google", fake_verify)
+    client.cookies.clear()
+    login = await client.post("/api/auth/google", headers=h, json={"credential": "x"})
+    member = {"cookie": f"{auth.COOKIE}={login.cookies[auth.COOKIE]}", **ORIGIN}
+    assert sorted(r["run_id"] for r in (await client.get("/api/runs", headers=member)).json()) == sorted(run_ids)
+    assert (await client.get("/api/runs", headers=h)).json() == []
+    assert (await client.get("/api/trial", headers=member)).json() == {"trials_left": 0}
+
+
 async def test_fallback_when_primary_is_rate_limited():
     from langchain.agents import create_agent
     from langchain.agents.middleware import ModelFallbackMiddleware

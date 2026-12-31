@@ -1,15 +1,15 @@
 .runs {
   display: grid;
   gap: 40px;
+  padding-top: 24px;
 }
 
 .runs h1 {
-  font-size: clamp(2.8rem, 7vw, 5rem);
-  margin-top: 24px;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
 }
 
 .runs h2 {
-  font-size: var(--t-2xl);
+  font-size: var(--t-xl);
 }
 
 .runs-empty {
@@ -22,66 +22,63 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid;
-  border-image: var(--taper) 1;
 }
 
 .run-list li {
   display: grid;
   gap: 4px;
   padding: 16px 0;
-  border-bottom: 1px solid;
-  border-image: var(--taper-steel) 1;
+  border-top: 1px solid var(--line);
+}
+
+.run-list li:last-child {
+  border-bottom: 1px solid var(--line);
 }
 
 .run-goal {
-  font-weight: 500;
-  font-size: var(--t-lg);
+  font: 400 var(--t-lg) / 1.35 var(--font-display);
   text-decoration: none;
   max-width: var(--measure);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .run-goal:hover {
   text-decoration: underline;
-  text-decoration-color: var(--red-bright);
 }
 
 .run-meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
-  color: var(--text-soft);
   font-size: var(--t-sm);
+  color: var(--slate-soft);
 }
 
 .run-status.is-done {
-  color: var(--text);
+  color: var(--slate);
+  font-weight: 500;
 }
 
 .run-status.is-error,
 .run-status.is-stopped {
-  color: #f08a7e;
+  color: var(--brick);
+  font-weight: 500;
 }
 
 .run-recipes {
-  color: var(--text-soft);
   font-size: var(--t-sm);
+  color: var(--slate-soft);
+}
+
+.runs-keep {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
 }
 
 .allergies {
-  box-shadow: var(--shadow-panel);
   display: grid;
-  gap: 14px;
-  padding: 24px;
-  max-width: 820px;
-  border-radius: var(--radius-ticket);
-}
-
-.allergies h2 {
-  color: var(--ink);
+  gap: 16px;
+  max-width: 52rem;
 }
 
 .allergies > .btn {
@@ -89,13 +86,13 @@
 }
 
 .allergies-hint {
-  color: var(--ink-soft);
-  max-width: 60ch;
+  color: var(--slate-soft);
+  max-width: var(--measure);
 }
 
 .allergy-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
   align-items: end;
   gap: 12px;
 }
@@ -107,7 +104,7 @@
 }
 
 .lessons ul {
-  margin: 16px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -118,12 +115,12 @@
   align-items: center;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--steel-hi);
+  border-top: 1px solid var(--line);
 }
 
 .lessons-empty {
-  color: var(--text-soft);
   margin-top: 10px;
+  color: var(--slate-soft);
 }
 
 .danger {
@@ -131,11 +128,7 @@
   gap: 12px;
   justify-items: start;
   padding-top: 24px;
-  border-top: 1px solid var(--steel-hi);
-}
-
-.danger h2 {
-  font-size: var(--t-xl);
+  border-top: 1px solid var(--line);
 }
 
 .danger-actions {

@@ -3,7 +3,7 @@ import { useAuth } from "../auth";
 import "./Layout.css";
 
 export default function Layout() {
-  const { me, signOut } = useAuth();
+  const { member, signOut } = useAuth();
   return (
     <>
       <header className="page site-header">
@@ -14,7 +14,7 @@ export default function Layout() {
           <NavLink to="/planner">Planner</NavLink>
           <NavLink to="/evals">Evals</NavLink>
           <NavLink to="/runs">My runs</NavLink>
-          {me && (
+          {member && (
             <button type="button" className="btn btn-secondary" onClick={signOut}>
               Sign out
             </button>
@@ -25,7 +25,6 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="page site-footer">
-        <p>Built by Shwetha.</p>
         <p>
           Recipes from <a href="https://www.themealdb.com">TheMealDB</a>, nutrition from{" "}
           <a href="https://fdc.nal.usda.gov">USDA FoodData Central</a>.{" "}

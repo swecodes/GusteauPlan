@@ -1,6 +1,8 @@
 """Google sign-in once, then our own signed session cookie (httpOnly, Secure, SameSite=Lax).
 Google's token is verified and thrown away; it is never stored."""
 import asyncio
+import uuid
+from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, Request, Response
 from google.auth.exceptions import TransportError
@@ -31,24 +33,52 @@ async def verify_google(credential: str) -> dict:
     return {"uid": info["sub"], "name": info.get("given_name") or info.get("name") or ""}
 
 
+GUEST_DAYS = 365  # the trial count lives on this cookie, so it should outlast a normal session
+
+
 def set_session(response: Response, user: dict):
     s = get_settings()
-    response.set_cookie(COOKIE, _serializer().dumps(user), max_age=s.session_days * 86400, httponly=True,
+    days = GUEST_DAYS if user.get("guest") else s.session_days
+    response.set_cookie(COOKIE, _serializer().dumps(user), max_age=days * 86400, httponly=True,
                         secure=s.cookie_secure, samesite="lax", path="/api")
+
+
+def new_guest() -> dict:
+    return {"uid": f"guest-{uuid.uuid4().hex}", "name": "", "guest": True}
 
 
 def clear_session(response: Response):
     response.delete_cookie(COOKIE, path="/api")
 
 
-def current_user(request: Request) -> dict:
+def optional_user(request: Request) -> dict | None:
     token = request.cookies.get(COOKIE)
     if not token:
-        raise HTTPException(401, "Please sign in.")
+        return None
     try:
-        return _serializer().loads(token, max_age=get_settings().session_days * 86400)
+        user, signed_at = _serializer().loads(token, max_age=GUEST_DAYS * 86400, return_timestamp=True)
     except BadSignature:
-        raise HTTPException(401, "Your session expired. Please sign in again.")
+        return None
+    age = datetime.now(timezone.utc) - signed_at
+    if not user.get("guest") and age > timedelta(days=get_settings().session_days):
+        return None
+    return user
+
+
+def current_user(request: Request) -> dict:
+    """A signed-in member or a trial guest."""
+    user = optional_user(request)
+    if not user:
+        raise HTTPException(401, "Please sign in.")
+    return user
+
+
+def member_user(request: Request) -> dict:
+    """Signed in with Google. Guests get a clear reason instead of a silent failure."""
+    user = current_user(request)
+    if user.get("guest"):
+        raise HTTPException(403, "Sign in to save this to your account.")
+    return user
 
 
 def admin_user(request: Request) -> dict:

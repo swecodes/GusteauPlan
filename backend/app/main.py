@@ -18,7 +18,8 @@ from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field
 
 from . import memory as M
-from .auth import admin_user, clear_session, current_user, set_session, verify_google
+from .auth import (admin_user, clear_session, current_user, member_user, new_guest, optional_user, set_session,
+                   verify_google)
 from .config import get_settings
 from .evals import summary
 from .graph import ExecutorName, build_graph, load_tool_specs, serializer
@@ -94,10 +95,33 @@ class GoogleLogin(BaseModel):
 
 
 @app.post("/api/auth/google")
-async def login(body: GoogleLogin, response: Response):
+async def login(body: GoogleLogin, request: Request, response: Response, st=Depends(store),
+                rm: RunManager = Depends(runs)):
     user = await verify_google(body.credential)
+    before = optional_user(request)
+    if before and before.get("guest"):  # trial runs move into the account
+        rm.transfer(before["uid"], user["uid"])
+        await M.move_guest_runs(st, before["uid"], user["uid"])
     set_session(response, user)
     return {"name": user["name"]}
+
+
+@app.post("/api/auth/guest")
+async def start_trial(request: Request, response: Response):
+    """No LLM calls. Starts a guest session for the free runs; an existing session is kept as it is."""
+    if not optional_user(request):
+        set_session(response, new_guest())
+    return {"ok": True}
+
+
+@app.get("/api/trial")
+async def trial(request: Request, st=Depends(store)):
+    """Free runs this browser has left. Public: the planner shows it before anyone signs in."""
+    user, total = optional_user(request), get_settings().guest_runs
+    if user and not user.get("guest"):
+        return {"trials_left": 0}
+    used = await M.trials_used(st, user["uid"]) if user else 0
+    return {"trials_left": max(total - used, 0)}
 
 
 @app.post("/api/auth/logout")
@@ -108,7 +132,8 @@ async def logout(response: Response):
 
 @app.get("/api/me")
 async def me(user=Depends(current_user)):
-    return {"id": user["uid"], "name": user["name"], "is_admin": user["uid"] == get_settings().admin_google_id}
+    return {"id": user["uid"], "name": user["name"], "guest": bool(user.get("guest")),
+            "is_admin": user["uid"] == get_settings().admin_google_id}
 
 
 # ---------- runs ----------
@@ -132,11 +157,20 @@ async def start_run(goal: str = Form(min_length=1, max_length=1000), mood: str =
         if fmt not in ALLOWED_IMAGES:
             raise HTTPException(415, "Photos must be JPG, PNG or WEBP.")
         photo = (data, ALLOWED_IMAGES[fmt])
+    await _count(st, user)
+    return {"run_id": await rm.start(user, goal, mood.strip(), photo)}
+
+
+async def _count(st, user: dict):
+    """Every run and rerun uses LLM calls, so both count against the caps."""
+    s = get_settings()
     try:
-        await M.count_run(st, user["uid"], s.runs_per_user_per_day, s.runs_per_day)
+        if user.get("guest"):
+            await M.count_trial(st, user["uid"], s.guest_runs, s.guest_runs_per_day, s.runs_per_day)
+        else:
+            await M.count_run(st, user["uid"], s.runs_per_user_per_day, s.runs_per_day)
     except M.CapReached as e:
         raise HTTPException(429, str(e))
-    return {"run_id": await rm.start(user, goal, mood.strip(), photo)}
 
 
 async def _owned_run(run_id: str, user: dict, st) -> dict:
@@ -218,17 +252,13 @@ async def stop(run_id: str, user=Depends(current_user), rm: RunManager = Depends
 @app.post("/api/runs/{run_id}/rerun")
 async def rerun(run_id: str, body: StepEdit, user=Depends(current_user), st=Depends(store),
                 rm: RunManager = Depends(runs)):
-    s = get_settings()
     run = await _owned_run(run_id, user, st)
     if run["status"] not in ("done", "stopped", "error") or rm.has_active(user["uid"]):
         raise HTTPException(409, "Wait for your current run to finish first.")
     values = (await rm.graph.aget_state(RunManager._config(run_id))).values
     if not values or not any(t.id == body.task_id for t in values["plan"].tasks):
         raise HTTPException(404, "Step not found.")
-    try:
-        await M.count_run(st, user["uid"], s.runs_per_user_per_day, s.runs_per_day)
-    except M.CapReached as e:
-        raise HTTPException(429, str(e))
+    await _count(st, user)
     await rm.rerun(user, run_id, body.task_id, body.description)
     return {"ok": True}
 
@@ -252,7 +282,7 @@ class Feedback(BaseModel):
 
 
 @app.post("/api/runs/{run_id}/feedback")
-async def feedback(run_id: str, body: Feedback, request: Request, user=Depends(current_user), st=Depends(store)):
+async def feedback(run_id: str, body: Feedback, request: Request, user=Depends(member_user), st=Depends(store)):
     await _owned_run(run_id, user, st)
     values = (await request.app.state.runs.graph.aget_state(RunManager._config(run_id))).values or {}
     recipe = next((r for r in values.get("recipes", []) if r["id"] == body.recipe_id), None)
@@ -265,7 +295,7 @@ async def feedback(run_id: str, body: Feedback, request: Request, user=Depends(c
 # ---------- my data ----------
 
 @app.get("/api/me/constraints")
-async def get_constraints(user=Depends(current_user), st=Depends(store)):
+async def get_constraints(user=Depends(member_user), st=Depends(store)):
     c = await M.load_constraints(st, user["uid"])
     return {"allergies": [{"name": a, "keywords": ", ".join(c["custom"].get(a, []))} for a in c["allergies"]],
             "avoid": c["avoid"]}
@@ -277,7 +307,7 @@ class Constraints(BaseModel):
 
 
 @app.put("/api/me/constraints")
-async def put_constraints(body: Constraints, user=Depends(current_user), st=Depends(store)):
+async def put_constraints(body: Constraints, user=Depends(member_user), st=Depends(store)):
     uid, old = user["uid"], await M.load_constraints(st, user["uid"])
     for a in old["allergies"]:
         await M.delete_constraint(st, uid, "allergy", a)

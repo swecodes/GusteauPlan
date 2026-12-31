@@ -1,12 +1,12 @@
 import type { Executor, RunEvent, RunResult, Task } from "./api";
 
-export type TicketStatus = "waiting" | "cooking" | "done" | "failed" | "needs-you";
+import type { Cells, TrackStatus } from "./components/Dial";
 
-export interface Ticket {
+export interface Step {
   key: string;
-  station: string;
+  name: string;
   title: string;
-  status: TicketStatus;
+  status: TrackStatus;
   taskId?: number;
   executor?: Executor;
   lines: string[];
@@ -16,16 +16,16 @@ export interface Ticket {
   output?: string;
 }
 
-export const STATION: Record<string, string> = {
-  perceive: "Order in",
-  read_photo: "Order in",
-  planner: "Head chef",
-  review: "You",
-  recipe_search: "Pantry",
-  safety_check: "Allergy station",
-  grocery_list: "Market run",
-  meal_schedule: "Service",
-  finish: "The pass",
+export const STEP_NAME: Record<string, string> = {
+  perceive: "Read your request",
+  read_photo: "Read your request",
+  planner: "Plan the steps",
+  review: "Your OK",
+  recipe_search: "Find recipes",
+  safety_check: "Allergy check",
+  grocery_list: "Grocery list",
+  meal_schedule: "Calendar",
+  finish: "Final answer",
 };
 
 const TOOL_LABEL: Record<string, string> = {
@@ -36,26 +36,26 @@ const TOOL_LABEL: Record<string, string> = {
   create_meal_schedule: "Calendar",
 };
 
-/** Turns the run's events (or a saved result) into the tickets on the rail. */
-export function buildTickets(events: RunEvent[], tasks: Task[], result: RunResult | null, reviewing: boolean): Ticket[] {
-  const head: Ticket[] = [
-    { key: "in", station: STATION.perceive, title: "Read your request", status: "waiting", lines: [] },
-    { key: "chef", station: STATION.planner, title: "Plan the steps", status: "waiting", lines: [] },
-    { key: "you", station: STATION.review, title: "Approve the plan", status: reviewing ? "needs-you" : "waiting", lines: [] },
+/** Turns the run's events (or a saved result) into the list of steps. */
+export function buildSteps(events: RunEvent[], tasks: Task[], result: RunResult | null, reviewing: boolean): Step[] {
+  const head: Step[] = [
+    { key: "in", name: STEP_NAME.perceive, title: "Pull out ingredients, allergies and times", status: "waiting", lines: [] },
+    { key: "plan", name: STEP_NAME.planner, title: "Break the job into steps", status: "waiting", lines: [] },
+    { key: "you", name: STEP_NAME.review, title: "Check the plan and approve it", status: reviewing ? "needs-you" : "waiting", lines: [] },
   ];
-  const steps: Ticket[] = tasks.map((t) => ({
+  const steps: Step[] = tasks.map((t) => ({
     key: `task-${t.id}`,
-    station: STATION[t.executor],
+    name: STEP_NAME[t.executor],
     title: t.description,
     status: "waiting",
     taskId: t.id,
     executor: t.executor,
     lines: [],
   }));
-  const tail: Ticket = { key: "pass", station: STATION.finish, title: "Put the answer together", status: "waiting", lines: [] };
+  const tail: Step = { key: "final", name: STEP_NAME.finish, title: "Write up the plan for you", status: "waiting", lines: [] };
   const all = [...head, ...steps, tail];
   const byTask = (id: unknown) => all.find((t) => t.taskId === id);
-  const byExecutor: Record<string, Ticket> = { perceive: head[0], read_photo: head[0], planner: head[1], finish: tail };
+  const byExecutor: Record<string, Step> ={ perceive: head[0], read_photo: head[0], planner: head[1], finish: tail };
 
   if (result && events.length === 0) {
     // A saved run: everything that has a result is done.
@@ -69,13 +69,13 @@ export function buildTickets(events: RunEvent[], tasks: Task[], result: RunResul
     return all;
   }
 
-  let current: Ticket | undefined;
+  let current: Step | undefined;
   for (const e of events) {
     const target = e.task_id !== undefined ? byTask(e.task_id) : byExecutor[String(e.executor)];
     switch (e.type) {
       case "step_started":
         if (target) {
-          target.status = "cooking";
+          target.status = "active";
           if (typeof e.description === "string") target.title = e.description;
           current = target;
         }
@@ -112,7 +112,7 @@ export function buildTickets(events: RunEvent[], tasks: Task[], result: RunResul
 
 /** One plain line per event for the kitchen log. */
 export function logLine(e: RunEvent): string | null {
-  const station = e.task_id !== undefined ? `Step ${e.task_id}` : STATION[String(e.executor)] ?? "";
+  const station = e.task_id !== undefined ? `Step ${e.task_id}` : STEP_NAME[String(e.executor)] ?? "";
   switch (e.type) {
     case "step_started":
       return `${station} started`;
@@ -139,4 +139,20 @@ export function logLine(e: RunEvent): string | null {
     default:
       return null;
   }
+}
+
+/** Places calendar events on the week dial: weekday by date, ring by meal name (or by hour if unnamed). */
+export function mealCells(events: { title: string; start: string }[]): Cells {
+  const cells: Cells = {};
+  for (const e of events) {
+    const date = new Date(e.start);
+    if (Number.isNaN(date.getTime())) continue;
+    const day = (date.getDay() + 6) % 7;
+    const [kind, ...rest] = e.title.split(":");
+    const named = ["breakfast", "lunch", "dinner"].indexOf(kind.trim().toLowerCase());
+    const hour = date.getHours();
+    const slot = named >= 0 ? named : hour < 11 ? 0 : hour < 16 ? 1 : 2;
+    cells[`${day}-${slot}`] = (named >= 0 ? rest.join(":") : e.title).trim();
+  }
+  return cells;
 }

@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     # Usage caps
     runs_per_user_per_day: int = 5
     runs_per_day: int = 40
+    guest_runs: int = 2            # free runs per browser before sign-in, ever
+    guest_runs_per_day: int = 2    # free runs all guests share per day
     max_upload_mb: int = 5
     max_lessons: int = 200
 

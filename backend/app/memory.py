@@ -142,6 +142,36 @@ async def count_run(store: BaseStore, uid: str, per_user: int, per_site: int):
     await store.aput(ns, "_site", {"count": used_site + 1}, index=False)
 
 
+async def trials_used(store: BaseStore, uid: str) -> int:
+    item = await store.aget(("trials",), uid)
+    return item.value["count"] if item else 0
+
+
+async def count_trial(store: BaseStore, uid: str, per_guest: int, guests_per_day: int, per_site: int):
+    """A guest's run: their lifetime trials, the guests' daily share, and the site total."""
+    ns = ("usage", date.today().isoformat())
+    used = await trials_used(store, uid)
+    guests, site = await store.aget(ns, "_guests"), await store.aget(ns, "_site")
+    used_guests = guests.value["count"] if guests else 0
+    used_site = site.value["count"] if site else 0
+    if used >= per_guest:
+        raise CapReached(f"You've used your {per_guest} free runs. Sign in to plan more.")
+    if used_guests >= guests_per_day or used_site >= per_site:
+        raise CapReached("Today's free runs are used up. Sign in to plan, or try again tomorrow.")
+    await store.aput(("trials",), uid, {"count": used + 1}, index=False)
+    await store.aput(ns, "_guests", {"count": used_guests + 1}, index=False)
+    await store.aput(ns, "_site", {"count": used_site + 1}, index=False)
+
+
+async def move_guest_runs(store: BaseStore, guest_uid: str, uid: str):
+    """On sign-in: the guest's runs join the account; what the guest left behind (allergies from requests) is removed."""
+    for item in await _all(store, _ns(guest_uid, "runs")):
+        await store.aput(_ns(uid, "runs"), item.key, item.value, index=False)
+        await store.adelete(_ns(guest_uid, "runs"), item.key)
+    for item in await _all(store, _ns(guest_uid, "constraints")):
+        await store.adelete(_ns(guest_uid, "constraints"), item.key)
+
+
 # ---------- delete my data ----------
 
 async def delete_user(store: BaseStore, uid: str) -> list[str]:

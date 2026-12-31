@@ -9,9 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/big-shoulders-display": "^5.3.1",
     "@fontsource/hanken-grotesk": "^5.3.1",
-    "@fontsource/martian-mono": "^5.3.1",
+    "@fontsource/libre-caslon-display": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

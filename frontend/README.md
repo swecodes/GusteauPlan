@@ -21,8 +21,8 @@ an authorized JavaScript origin on your Google OAuth client.
 
 ## Pages
 
-- `/`: what it does and how the kitchen works
-- `/planner`: plan, approve, watch the tickets, edit a step, stop, rerun, give feedback
+- `/`: what it does, with an example week on the dial
+- `/planner`: plan, approve, watch the steps on the dial, edit a step, stop, rerun, give feedback
 - `/evals`: public jury scores
 - `/runs`: your past runs, the allergies you're always checked for, delete your data (and saved lessons, for the admin)
 
@@ -34,5 +34,5 @@ npm run build     # type-checks, then writes dist/
 
 ## Where the look lives
 
-`src/styles/base.css` holds every colour, font, shadow and the paper and rail textures as CSS variables.
+`src/styles/base.css` holds every colour and font as CSS variables (Wedgwood palette). `src/components/Dial.tsx` draws the week dial used on the home page and the planner.
 Each page has its own CSS file next to it.

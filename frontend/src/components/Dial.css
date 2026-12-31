@@ -1,0 +1,132 @@
+.dial {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+.dial svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  overflow: visible;
+}
+
+.dial-plate {
+  fill: var(--jasper);
+}
+
+/* White relief lines come from the porcelain stroke between cells. */
+.dial-cell {
+  fill: var(--jasper);
+  stroke: var(--porcelain);
+  stroke-width: 1.2;
+  stroke-opacity: 0.75;
+}
+
+.dial-cell.is-filled {
+  fill: var(--porcelain);
+  stroke-opacity: 1;
+  cursor: pointer;
+}
+
+.dial-cell.is-filled:hover,
+.dial-cell.is-filled:focus-visible {
+  fill: #ffffff;
+  outline: none;
+  stroke: var(--slate);
+  stroke-width: 2;
+}
+
+.dial-hub {
+  fill: var(--porcelain);
+}
+
+.dial-hub-top,
+.dial-hub-bottom,
+.dial-day {
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: var(--slate);
+}
+
+.dial-hub-top {
+  font: 400 19px var(--font-display);
+}
+
+.dial-hub-bottom {
+  font: 500 11px var(--font-body);
+  fill: var(--slate-soft);
+}
+
+.dial-day {
+  font: 500 12.5px var(--font-body);
+}
+
+.dial-rim {
+  fill: none;
+  stroke: var(--jasper);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+
+/* The outer track: one segment per agent step. */
+.dial-step {
+  fill: transparent;
+  stroke: var(--jasper);
+  stroke-width: 1.2;
+}
+
+.dial-step.is-done {
+  fill: var(--slate);
+  stroke: var(--slate);
+}
+
+.dial-step.is-failed {
+  fill: var(--brick);
+  stroke: var(--brick);
+}
+
+.dial-step.is-active {
+  fill: var(--jasper-deep);
+  stroke: var(--jasper-deep);
+  animation: step-breathe 1.6s ease-in-out infinite;
+}
+
+.dial-step.is-needs-you {
+  fill: var(--porcelain);
+  stroke: var(--slate);
+  stroke-width: 2;
+}
+
+.dial figcaption {
+  min-height: 1.6em;
+  max-width: 40ch;
+  text-align: center;
+  font-size: var(--t-sm);
+  color: var(--slate-soft);
+}
+
+@keyframes step-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes cell-fill {
+  from {
+    fill: var(--jasper);
+  }
+}
+
+.fill-in {
+  animation: cell-fill 700ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill-in,
+  .dial-step.is-active {
+    animation: none;
+  }
+}

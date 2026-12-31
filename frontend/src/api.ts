@@ -62,6 +62,7 @@ export type RunDetail = RunSummary & Partial<RunResult>;
 export interface Me {
   id: string;
   name: string;
+  guest: boolean; // trial visitor, not signed in with Google
   is_admin: boolean;
 }
 
