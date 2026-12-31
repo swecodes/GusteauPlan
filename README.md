@@ -3,7 +3,6 @@
 Gusteau Plan is an LLM agent system that turns a user's groceries, dietary constraints and allergies into recipes, safety checks, grocery lists and calendar events. It started as course notebooks, growing from a single tool-using agent to a multi-agent graph with planning, routing, replanning and long-term memory, and is now a full web app that shows every step of the agent's work and how each run was graded. The design rule throughout is that the LLM decides *what* to do while deterministic tools do anything that must be correct: recipe lookup, quantity math and allergen matching.
 
 
-![Planner while a run is going](docs/planner-running.png)
 
 ## Architecture
 
